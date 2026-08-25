@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Langkah Baca — Belajar Membaca Bertahap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF6EC;
+    --ink:#2E2A24;
+    --sky:#3E8FB0;
+    --sky-deep:#2C6E8A;
+    --leaf:#5B9A5B;
+    --sun:#E8A63A;
+    --coral:#E0704F;
+    --paper:#FFFFFF;
+    --line:#E4DCC9;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Atkinson Hyperlegible', sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+  }
+  button{font-family:inherit;}
+
+  /* ---------- Layout shell ---------- */
+  #app{max-width:520px;margin:0 auto;padding:0 0 60px;min-height:100vh;position:relative;}
+
+  header.top{
+    padding:22px 20px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  header.top .brand{
+    display:flex;align-items:center;gap:10px;
+  }
+  header.top .brand .mark{
+    width:40px;height:40px;border-radius:12px;
+    background:var(--sky);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+    box-shadow:0 3px 0 var(--sky-deep);
+  }
+  header.top .brand .name{font-size:20px;letter-spacing:.3px;}
+  header.top .stars{
+    display:flex;align-items:center;gap:6px;
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:999px;
+    padding:6px 14px;
+    font-weight:700;
+    font-size:15px;
+  }
+
+  /* ---------- Home / level map ---------- */
+  .home-hero{
+    padding:6px 20px 22px;
+  }
+  .home-hero p{font-size:16px;line-height:1.5;margin:0;color:#5b5646;}
+
+  .path{
+    padding:10px 20px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .level-card{
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    position:relative;
+    cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .level-card:active{transform:scale(.97);}
+  .level-card.locked{opacity:.55;cursor:not-allowed;}
+  .level-card .num{
+    width:52px;height:52px;flex:none;
+    border-radius:16px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2';font-weight:800;font-size:22px;
+    color:#fff;
+  }
+  .level-card .info{flex:1;min-width:0;}
+  .level-card .info h3{margin:0 0 4px;font-size:18px;}
+  .level-card .info p{margin:0;font-size:13.5px;color:#786f5b;}
+  .level-card .progress-ring{flex:none;font-size:13px;font-weight:700;color:#9b937c;}
+  .level-card .lock-icon{position:absolute;top:14px;right:16px;font-size:16px;opacity:.6;}
+
+  .lv-1 .num{background:var(--sky);box-shadow:0 3px 0 var(--sky-deep);}
+  .lv-2 .num{background:var(--leaf);box-shadow:0 3px 0 #3f7a3f;}
+  .lv-3 .num{background:var(--sun);box-shadow:0 3px 0 #b9821f;}
+  .lv-4 .num{background:var(--coral);box-shadow:0 3px 0 #b8523a;}
+
+  /* ---------- Exercise screen ---------- */
+  .screen{display:none;padding:16px 20px 40px;}
+  .screen.active{display:block;}
+  .ex-top{
+    display:flex;align-items:center;gap:12px;margin-bottom:18px;
+  }
+  .back-btn{
+    width:40px;height:40px;border-radius:12px;
+    border:2px solid var(--line);background:var(--paper);
+    font-size:18px;cursor:pointer;flex:none;
+  }
+  .ex-bar{
+    flex:1;height:14px;background:var(--line);border-radius:999px;overflow:hidden;
+  }
+  .ex-bar-fill{height:100%;background:var(--sky);border-radius:999px;transition:width .3s ease;}
+  .ex-count{font-size:13px;font-weight:700;color:#9b937c;flex:none;}
+
+  .stage-title{font-size:15px;font-weight:700;color:var(--sky-deep);text-transform:uppercase;letter-spacing:.5px;margin:0 0 6px;}
+  .instruction{font-size:17px;margin:0 0 20px;line-height:1.4;}
+
+  .stage-card{
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:24px;
+    padding:28px 20px;
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .big-letter{
+    font-family:'Baloo 2';font-weight:800;
+    font-size:88px;line-height:1;
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  .big-word{
+    font-family:'Baloo 2';font-weight:700;
+    font-size:44px;line-height:1.2;
+    margin-bottom:10px;
+    word-break:break-word;
+  }
+  .syl-split{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;}
+  .syl-split span{
+    padding:2px 6px;border-radius:8px;
+  }
+  .syl-split span.c1{background:#DDEEF5;color:var(--sky-deep);}
+  .syl-split span.c2{background:#E4F1E1;color:#3f7a3f;}
+  .emoji-big{font-size:64px;margin-bottom:14px;}
+
+  .listen-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--sky);color:#fff;border:none;
+    padding:12px 22px;border-radius:999px;
+    font-size:16px;font-weight:700;cursor:pointer;
+    box-shadow:0 3px 0 var(--sky-deep);
+  }
+  .listen-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--sky-deep);}
+
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .options.single-col{grid-template-columns:1fr;}
+  .opt-btn{
+    background:var(--paper);
+    border:2px solid var(--line);
+    border-radius:18px;
+    padding:20px 10px;
+    font-family:'Baloo 2';font-weight:700;
+    font-size:26px;
+    cursor:pointer;
+    transition:transform .1s ease;
+    min-height:64px;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+  }
+  .opt-btn.small-text{font-family:'Atkinson Hyperlegible';font-weight:700;font-size:16px;line-height:1.35;}
+  .opt-btn:active{transform:scale(.96);}
+  .opt-btn.correct{background:#DFF3DC;border-color:var(--leaf);color:#2f5f2f;}
+  .opt-btn.wrong{background:#FBE2DA;border-color:var(--coral);color:#8a3822;}
+  .opt-btn[disabled]{cursor:default;}
+
+  .syl-build{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:18px;}
+  .syl-piece{
+    background:var(--paper);border:2px solid var(--line);border-radius:14px;
+    padding:14px 18px;font-family:'Baloo 2';font-weight:700;font-size:24px;
+    cursor:pointer;
+  }
+  .syl-piece.used{opacity:.3;pointer-events:none;}
+  .slot-row{display:flex;justify-content:center;gap:10px;margin-bottom:22px;min-height:64px;}
+  .slot{
+    width:64px;height:64px;border-radius:14px;border:2px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Baloo 2';font-weight:700;font-size:24px;
+    background:#fff;
+  }
+  .slot.filled{border-style:solid;}
+
+  .feedback-banner{
+    position:fixed;left:0;right:0;bottom:0;
+    padding:18px 20px calc(18px + env(safe-area-inset-bottom));
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    font-weight:700;font-size:16px;
+    transform:translateY(110%);
+    transition:transform .25s ease;
+    z-index:20;
+  }
+  .feedback-banner.show{transform:translateY(0);}
+  .feedback-banner.good{background:#DFF3DC;color:#2f5f2f;}
+  .feedback-banner.bad{background:#FBE2DA;color:#8a3822;}
+  .feedback-banner .fb-text{display:flex;align-items:center;gap:10px;font-size:16px;}
+  .feedback-banner button{
+    border:none;border-radius:999px;padding:10px 20px;font-weight:800;
+    font-family:'Baloo 2';font-size:15px;cursor:pointer;
+  }
+  .feedback-banner.good button{background:var(--leaf);color:#fff;}
+  .feedback-banner.bad button{background:var(--coral);color:#fff;}
+
+  /* ---------- Complete screen ---------- */
+  .complete-wrap{text-align:center;padding:60px 24px;}
+  .complete-wrap .big-emoji{font-size:72px;margin-bottom:10px;}
+  .complete-wrap h2{margin:0 0 8px;font-size:26px;}
+  .complete-wrap p{color:#786f5b;margin:0 0 24px;font-size:15px;}
+  .primary-btn{
+    background:var(--sky);color:#fff;border:none;
+    padding:14px 28px;border-radius:999px;font-family:'Baloo 2';
+    font-weight:700;font-size:16px;cursor:pointer;
+    box-shadow:0 3px 0 var(--sky-deep);
+  }
+  .ghost-btn{
+    background:none;border:none;color:#9b937c;font-weight:700;
+    font-size:14px;margin-top:14px;cursor:pointer;text-decoration:underline;
+  }
+
+  footer.credit{
+    text-align:center;font-size:12px;color:#a89f89;padding:20px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">🐣</div>
+      <div class="name display">Langkah Baca</div>
+    </div>
+    <div class="stars">⭐ <span id="starCount">0</span></div>
+  </header>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <p>Belajar membaca sedikit demi sedikit. Selesaikan satu langkah dulu sebelum lanjut ke langkah berikutnya — tidak apa-apa kalau perlu diulang.</p>
+    </div>
+    <div class="path" id="levelPath"></div>
+  </div>
+
+  <!-- EXERCISE -->
+  <div class="screen" id="screen-exercise">
+    <div class="ex-top">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="ex-bar"><div class="ex-bar-fill" id="exBarFill"></div></div>
+      <div class="ex-count" id="exCount">1/10</div>
+    </div>
+    <div class="stage-title" id="stageTitle">TAHAP 1 · BUNYI HURUF</div>
+    <p class="instruction" id="instruction">Dengarkan, lalu pilih huruf yang tepat.</p>
+    <div id="stageArea"></div>
+  </div>
+
+  <!-- COMPLETE -->
+  <div class="screen" id="screen-complete">
+    <div class="complete-wrap">
+      <div class="big-emoji">🎉</div>
+      <h2 id="completeTitle">Hebat, langkah selesai!</h2>
+      <p id="completeSub">Kamu sudah menguasai tahap ini.</p>
+      <button class="primary-btn" onclick="goHome()">Kembali ke Peta</button>
+      <br>
+      <button class="ghost-btn" id="retryBtn" onclick="retryLevel()">Ulangi lagi untuk lebih lancar</button>
+    </div>
+  </div>
+
+  <div class="feedback-banner" id="feedbackBanner">
+    <div class="fb-text" id="fbText"></div>
+    <button id="fbBtn" onclick="nextItem()">Lanjut</button>
+  </div>
+
+  <footer class="credit">Dibuat untuk anak-anak yang sedang belajar membaca 💛</footer>
+</div>
+
+<script>
+/* ======================================================
+   DATA PEMBELAJARAN
+   Disusun bertahap: bunyi huruf -> suku kata -> kata -> kalimat
+   ====================================================== */
+
+const VOWELS = ['a','i','u','e','o'];
+const CONSONANTS = ['b','c','d','f','g','h','j','k','l','m','n','p','r','s','t','w','y'];
+
+// Level 1: pengenalan bunyi huruf (subset huruf paling sering dipakai dulu)
+const LEVEL1_LETTERS = ['a','i','u','b','m','a','s','a','p','i','t','a','n'];
+const LEVEL1_POOL = ['a','i','u','e','o','b','m','s','p','t','n','k','l'];
+
+// Level 2: suku kata KV (konsonan+vokal) dari konsonan yang sudah dikenal
+const LEVEL2_CONS = ['b','m','s','p','t','n','k','l','d','r'];
+function buildSyllables(cons){
+  return VOWELS.map(v => cons+v);
+}
+const LEVEL2_ITEMS = [];
+LEVEL2_CONS.forEach(c=>{
+  buildSyllables(c).forEach(s=>LEVEL2_ITEMS.push(s));
+});
+
+// Level 3: kata 2 suku kata umum + emoji pendukung
+const LEVEL3_WORDS = [
+  {word:'ma-ta', emoji:'👁️', label:'mata'},
+  {word:'bo-la', emoji:'⚽', label:'bola'},
+  {word:'sa-pi', emoji:'🐄', label:'sapi'},
+  {word:'ku-da', emoji:'🐴', label:'kuda'},
+  {word:'na-si', emoji:'🍚', label:'nasi'},
+  {word:'bu-ku', emoji:'📖', label:'buku'},
+  {word:'ba-tu', emoji:'🪨', label:'batu'},
+  {word:'to-pi', emoji:'🎩', label:'topi'},
+  {word:'da-si', emoji:'👔', label:'dasi'},
+  {word:'ta-li', emoji:'🪢', label:'tali'},
+  {word:'pa-di', emoji:'🌾', label:'padi'},
+  {word:'ka-ki', emoji:'🦶', label:'kaki'},
+];
+
+// Level 4: kalimat pendek dari kata-kata yang sudah dikenal
+const LEVEL4_SENTENCES = [
+  {text:'Ini mata saya.', emoji:'👁️'},
+  {text:'Bola itu bulat.', emoji:'⚽'},
+  {text:'Sapi ada di sawah.', emoji:'🐄'},
+  {text:'Saya suka nasi.', emoji:'🍚'},
+  {text:'Kuda itu lari cepat.', emoji:'🐴'},
+  {text:'Buku ini bagus.', emoji:'📖'},
+  {text:'Kaki saya sakit.', emoji:'🦶'},
+  {text:'Topi itu warna merah.', emoji:'🎩'},
+];
+
+/* ======================================================
+   STATE & PENYIMPANAN
+   ====================================================== */
+const state = {
+  stars: 0,
+  levelProgress: {1:0, 2:0, 3:0, 4:0},   // 0-100 persen dikuasai
+  levelUnlocked: {1:true, 2:false, 3:false, 4:false},
+  currentLevel: null,
+  queue: [],
+  currentIndex: 0,
+  correctStreak: {},
+  wrongItems: [],
+  totalItemsThisRound: 0,
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem('langkahbaca_state');
+    if(raw){
+      const saved = JSON.parse(raw);
+      state.stars = saved.stars || 0;
+      state.levelProgress = saved.levelProgress || state.levelProgress;
+      state.levelUnlocked = saved.levelUnlocked || state.levelUnlocked;
+    }
+  }catch(e){}
+}
+function saveState(){
+  try{
+    localStorage.setItem('langkahbaca_state', JSON.stringify({
+      stars: state.stars,
+      levelProgress: state.levelProgress,
+      levelUnlocked: state.levelUnlocked,
+    }));
+  }catch(e){}
+}
+
+/* ======================================================
+   AUDIO (Web Speech API - bahasa Indonesia)
+   ====================================================== */
+let idVoice = null;
+function pickVoice(){
+  const voices = speechSynthesis.getVoices();
+  idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id')) || null;
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'id-ID';
+  if(idVoice) u.voice = idVoice;
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+/* ======================================================
+   HELPERS
+   ====================================================== */
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function pickDistractors(correct, pool, n){
+  const options = pool.filter(x=>x!==correct);
+  return shuffle(options).slice(0,n);
+}
+
+/* ======================================================
+   RENDER: HOME / LEVEL MAP
+   ====================================================== */
+const LEVEL_META = {
+  1:{title:'Bunyi Huruf', desc:'Kenali bunyi setiap huruf', cls:'lv-1'},
+  2:{title:'Suku Kata', desc:'Gabungkan huruf jadi suku kata', cls:'lv-2'},
+  3:{title:'Kata', desc:'Susun suku kata jadi kata', cls:'lv-3'},
+  4:{title:'Kalimat', desc:'Baca kalimat pendek', cls:'lv-4'},
+};
+
+function renderHome(){
+  document.getElementById('starCount').textContent = state.stars;
+  const wrap = document.getElementById('levelPath');
+  wrap.innerHTML = '';
+  [1,2,3,4].forEach(lv=>{
+    const meta = LEVEL_META[lv];
+    const unlocked = state.levelUnlocked[lv];
+    const progress = state.levelProgress[lv] || 0;
+    const card = document.createElement('div');
+    card.className = 'level-card ' + meta.cls + (unlocked ? '' : ' locked');
+    card.innerHTML = `
+      <div class="num">${lv}</div>
+      <div class="info">
+        <h3>${meta.title}</h3>
+        <p>${meta.desc}</p>
+      </div>
+      <div class="progress-ring">${unlocked ? progress+'%' : ''}</div>
+      ${unlocked ? '' : '<div class="lock-icon">🔒</div>'}
+    `;
+    if(unlocked){
+      card.onclick = () => startLevel(lv);
+    }
+    wrap.appendChild(card);
+  });
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){
+  speechSynthesis.cancel();
+  renderHome();
+  showScreen('screen-home');
+}
+
+/* ======================================================
+   BUILD QUEUE PER LEVEL
+   Setiap round: item baru + pengulangan item yang salah sebelumnya
+   ====================================================== */
+function startLevel(lv){
+  state.currentLevel = lv;
+  state.wrongItems = [];
+  state.queue = buildQueue(lv);
+  state.currentIndex = 0;
+  state.totalItemsThisRound = state.queue.length;
+  document.getElementById('stageTitle').textContent = 'TAHAP ' + lv + ' · ' + LEVEL_META[lv].title.toUpperCase();
+  showScreen('screen-exercise');
+  renderCurrentItem();
+}
+function retryLevel(){
+  startLevel(state.currentLevel);
+}
+
+function buildQueue(lv){
+  if(lv===1){
+    return shuffle(LEVEL1_LETTERS).slice(0,8);
+  }
+  if(lv===2){
+    return shuffle(LEVEL2_ITEMS).slice(0,10);
+  }
+  if(lv===3){
+    return shuffle(LEVEL3_WORDS).slice(0,8);
+  }
+  if(lv===4){
+    return shuffle(LEVEL4_SENTENCES).slice(0,6);
+  }
+}
+
+/* ======================================================
+   RENDER ITEM PER LEVEL
+   ====================================================== */
+function updateProgressBar(){
+  const pct = Math.round((state.currentIndex/state.totalItemsThisRound)*100);
+  document.getElementById('exBarFill').style.width = pct+'%';
+  document.getElementById('exCount').textContent = (state.currentIndex+1)+'/'+state.totalItemsThisRound;
+}
+
+function renderCurrentItem(){
+  if(state.currentIndex >= state.queue.length){
+    finishLevel();
+    return;
+  }
+  updateProgressBar();
+  const area = document.getElementById('stageArea');
+  area.innerHTML = '';
+  const lv = state.currentLevel;
+  const item = state.queue[state.currentIndex];
+
+  if(lv===1) renderLevel1(item, area);
+  if(lv===2) renderLevel2(item, area);
+  if(lv===3) renderLevel3(item, area);
+  if(lv===4) renderLevel4(item, area);
+}
+
+// ---- LEVEL 1: dengar bunyi -> pilih huruf ----
+function renderLevel1(letter, area){
+  document.getElementById('instruction').textContent = 'Dengarkan bunyinya, lalu sentuh hurufnya.';
+  const card = document.createElement('div');
+  card.className = 'stage-card';
+  card.innerHTML = `
+    <div class="emoji-big">🔊</div>
+    <button class="listen-btn" onclick="speak('${letter}')">🔊 Dengar Lagi</button>
+  `;
+  area.appendChild(card);
+
+  const distractors = pickDistractors(letter, LEVEL1_POOL, 3);
+  const opts = shuffle([letter, ...distractors]);
+  const optWrap = document.createElement('div');
+  optWrap.className = 'options';
+  opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = o;
+    b.onclick = () => handleAnswer(o===letter, letter, b, area);
+    optWrap.appendChild(b);
+  });
+  area.appendChild(optWrap);
+  speak(letter);
+}
+
+// ---- LEVEL 2: lihat suku kata -> dengar & pilih yang cocok ----
+function renderLevel2(syll, area){
+  document.getElementById('instruction').textContent = 'Baca suku kata ini, lalu pilih bunyi yang sama.';
+  const card = document.createElement('div');
+  card.className = 'stage-card';
+  const c = syll[0], v = syll[1];
+  card.innerHTML = `
+    <div class="big-word"><span class="syl-split"><span class="c1">${c}</span><span class="c2">${v}</span></span></div>
+    <button class="listen-btn" onclick="speak('${syll}')">🔊 Dengar</button>
+  `;
+  area.appendChild(card);
+
+  const pool = LEVEL2_ITEMS;
+  const distractors = pickDistractors(syll, pool, 3);
+  const opts = shuffle([syll, ...distractors]);
+  const optWrap = document.createElement('div');
+  optWrap.className = 'options';
+  opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = o;
+    b.onclick = () => handleAnswer(o===syll, syll, b, area);
+    optWrap.appendChild(b);
+  });
+  area.appendChild(optWrap);
+}
+
+// ---- LEVEL 3: susun suku kata jadi kata (dengan gambar) ----
+function renderLevel3(itemObj, area){
+  document.getElementById('instruction').textContent = 'Susun suku kata menjadi kata yang tepat, sesuai gambar.';
+  const parts = itemObj.word.split('-');
+  const card = document.createElement('div');
+  card.className = 'stage-card';
+  card.innerHTML = `
+    <div class="emoji-big">${itemObj.emoji}</div>
+    <button class="listen-btn" onclick="speak('${itemObj.label}')">🔊 Dengar Kata</button>
+  `;
+  area.appendChild(card);
+
+  const slotRow = document.createElement('div');
+  slotRow.className = 'slot-row';
+  parts.forEach(()=>{
+    const s = document.createElement('div');
+    s.className = 'slot';
+    slotRow.appendChild(s);
+  });
+  area.appendChild(slotRow);
+
+  const shuffledParts = shuffle(parts);
+  const pieceWrap = document.createElement('div');
+  pieceWrap.className = 'syl-build';
+  let filledCount = 0;
+  const filled = [];
+  shuffledParts.forEach(p=>{
+    const piece = document.createElement('div');
+    piece.className = 'syl-piece';
+    piece.textContent = p;
+    piece.onclick = () => {
+      if(piece.classList.contains('used')) return;
+      const slots = slotRow.querySelectorAll('.slot');
+      slots[filledCount].textContent = p;
+      slots[filledCount].classList.add('filled');
+      filled.push(p);
+      piece.classList.add('used');
+      filledCount++;
+      if(filledCount === parts.length){
+        const built = filled.join('-');
+        setTimeout(()=>{
+          handleAnswer(built===itemObj.word, itemObj.word, null, area, itemObj.label);
+        }, 250);
+      }
+    };
+    pieceWrap.appendChild(piece);
+  });
+  area.appendChild(pieceWrap);
+}
+
+// ---- LEVEL 4: baca kalimat -> pilih makna/gambar yang cocok ----
+function renderLevel4(itemObj, area){
+  document.getElementById('instruction').textContent = 'Baca kalimat ini pelan-pelan, lalu pilih gambar yang cocok.';
+  const card = document.createElement('div');
+  card.className = 'stage-card';
+  card.innerHTML = `
+    <div class="big-word" style="font-size:30px;">${itemObj.text}</div>
+    <button class="listen-btn" onclick="speak('${itemObj.text}')">🔊 Dengar Kalimat</button>
+  `;
+  area.appendChild(card);
+
+  const allEmojis = LEVEL4_SENTENCES.map(s=>s.emoji);
+  const distractors = pickDistractors(itemObj.emoji, allEmojis, 3);
+  const opts = shuffle([itemObj.emoji, ...distractors]);
+  const optWrap = document.createElement('div');
+  optWrap.className = 'options';
+  opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = o;
+    b.onclick = () => handleAnswer(o===itemObj.emoji, itemObj.text, b, area);
+    optWrap.appendChild(b);
+  });
+  area.appendChild(optWrap);
+}
+
+/* ======================================================
+   FEEDBACK & PENGULANGAN OTOMATIS
+   ====================================================== */
+function handleAnswer(isCorrect, correctValue, btnEl, area, extraLabel){
+  const allOpts = area.querySelectorAll('.opt-btn');
+  allOpts.forEach(b=>b.disabled = true);
+
+  if(isCorrect){
+    if(btnEl) btnEl.classList.add('correct');
+    state.stars += 1;
+    saveState();
+    showFeedback(true, 'Betul! ' + (extraLabel ? capitalize(extraLabel) : ''));
+  } else {
+    if(btnEl) btnEl.classList.add('wrong');
+    allOpts.forEach(b=>{ if(b.textContent===correctValue || b.textContent===correctValue) {} });
+    // tandai jawaban benar secara visual bila memungkinkan
+    allOpts.forEach(b=>{
+      if(b.textContent === correctValue) b.classList.add('correct');
+    });
+    state.wrongItems.push(state.queue[state.currentIndex]);
+    showFeedback(false, 'Belum tepat, tidak apa-apa. Kita coba lagi nanti.');
+  }
+}
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+function showFeedback(good, text){
+  const banner = document.getElementById('feedbackBanner');
+  banner.className = 'feedback-banner show ' + (good ? 'good' : 'bad');
+  document.getElementById('fbText').innerHTML = (good ? '✅ ' : '💛 ') + text;
+  document.getElementById('starCount').textContent = state.stars;
+}
+
+function nextItem(){
+  const banner = document.getElementById('feedbackBanner');
+  banner.classList.remove('show');
+  state.currentIndex++;
+  renderCurrentItem();
+}
+
+/* ======================================================
+   SELESAI LEVEL: hitung penguasaan, ulangi item yang salah
+   ====================================================== */
+function finishLevel(){
+  const lv = state.currentLevel;
+  if(state.wrongItems.length > 0 && state.wrongItems.length <= state.totalItemsThisRound){
+    // masukkan sesi pengulangan singkat untuk item yang salah
+    state.queue = shuffle(state.wrongItems);
+    state.wrongItems = [];
+    state.currentIndex = 0;
+    state.totalItemsThisRound = state.queue.length;
+    document.getElementById('instruction').textContent = '';
+    setTimeout(()=>{
+      document.getElementById('stageTitle').textContent = 'MENGULANG · ' + LEVEL_META[lv].title.toUpperCase();
+      renderCurrentItem();
+    }, 100);
+    return;
+  }
+
+  // level tuntas
+  const masteryGain = 25;
+  state.levelProgress[lv] = Math.min(100, (state.levelProgress[lv]||0) + masteryGain);
+  if(state.levelProgress[lv] >= 100 && lv < 4){
+    state.levelUnlocked[lv+1] = true;
+  }
+  saveState();
+
+  document.getElementById('completeTitle').textContent =
+    state.levelProgress[lv] >= 100 ? 'Tahap ' + lv + ' Tuntas!' : 'Kerja Bagus!';
+  document.getElementById('completeSub').textContent =
+    state.levelProgress[lv] >= 100
+      ? (lv < 4 ? 'Langkah berikutnya sudah terbuka.' : 'Semua tahap sudah kamu selesaikan!')
+      : 'Penguasaan tahap ini: ' + state.levelProgress[lv] + '%. Terus berlatih ya.';
+  showScreen('screen-complete');
+}
+
+/* ======================================================
+   INIT
+   ====================================================== */
+loadState();
+renderHome();
+</script>
+</body>
+</html>
